@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <title>Telegram Bot Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<h1>Telegram Bot Dashboard</h1>
+
+<div class="box">
+    <label>Token Telegram:</label>
+    <input id="token" type="text" placeholder="Inserisci token del bot" />
+
+    <button id="start">Avvia Bot</button>
+    <button id="stop">Ferma Bot</button>
+
+    <p id="status">Stato: ---</p>
+</div>
+
+<script>
+async function updateStatus() {
+    const res = await fetch("http://localhost:3000/status");
+    const data = await res.json();
+    document.getElementById("status").textContent =
+        data.running ? "Stato: Attivo" : "Stato: Fermato";
+}
+
+document.getElementById("start").onclick = async () => {
+    const token = document.getElementById("token").value;
+
+    await fetch("http://localhost:3000/start-bot", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ token })
+    });
+
+    updateStatus();
+};
+
+document.getElementById("stop").onclick = async () => {
+    await fetch("http://localhost:3000/stop-bot", { method: "POST" });
+    updateStatus();
+};
+
+setInterval(updateStatus, 1000);
+</script>
+
+</body>
+</html>
